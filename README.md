@@ -1,6 +1,16 @@
-# file-cleaner
+# Nebula File Cleaner AI
 
-A **100% local visual AI** desktop app for Windows that finds visually **similar (non-duplicate)** photos — such as burst shots or retakes where someone blinked or the shot was blurry — keeps the best photo in each group, optionally backs up your entire folder into `<target>\backup`, and lets you undo in one click.
+A **100% local & offline** Windows desktop suite with a clean tool grid:
+
+1. **AI Photo Cleaner** — finds visually **similar (non-duplicate)** photos (closed eyes, blur, retakes) across all subfolders using DINOv2 + MediaPipe Face Landmarker, keeps the best shot.
+2. **Large Videos Remover** — finds oversized videos (`.mp4`, `.mov`, `.mkv`, `.avi`, `.wmv`, `.webm`, `.m4v`, etc.) across all subfolders, sorted largest first with size, duration, and resolution.
+3. **Old Files Remover** — finds aging **screenshots**, **documents**, and **ID/sensitive scans** past your chosen age (with amber `ID / Sensitive` warnings and preview thumbnails for images; items start unchecked for safety).
+
+Every tool includes:
+- A **Confirmation Summary** directly below the review list showing exactly which files are **Being Kept** and which are **Being Lost / Removed**, plus a **`Remove Selection`** button right underneath.
+- Optional full-folder backup saved inside `<target>\backup` (all subfolders included; never overwrites an existing `backup` folder).
+- **Zero `.file_cleaner` clutter** inside target folders (cache & temporary undo live in `%LOCALAPPDATA%\FileCleaner\`).
+- One-click **Undo Action** on the fresh home tool grid after removal.
 
 ## Download & Run (No Python Required)
 

@@ -24,6 +24,7 @@ hiddenimports = [
     "file_cleaner.desktop",
     "file_cleaner.embeddings",
     "file_cleaner.executor",
+    "file_cleaner.extra_tools",
     "file_cleaner.faces",
     "file_cleaner.grouping",
     "file_cleaner.paths",

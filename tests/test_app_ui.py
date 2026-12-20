@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 import urllib.error
@@ -71,9 +72,14 @@ def test_app_ui_full_flow_with_backup_and_undo(tmp_path: Path) -> None:
         with urllib.request.urlopen(f"{base}/", timeout=5) as resp:
             html = resp.read().decode("utf-8")
             assert resp.status == 200
-            assert "Clean Similar Photos" in html
+            assert "Choose a Cleaning Tool" in html
+            assert "AI Photo Cleaner" in html
+            assert "Large Videos Remover" in html
+            assert "Old Files Remover" in html
+            assert "Remove Selection" in html
+            assert "Being Kept" in html
+            assert "Being Lost" in html
             assert "Back Up All Photos & Remove Unwanted" in html
-            assert "Remove Unwanted" in html
             assert "Allow Changes &amp; Proceed" in html
             assert "Undo Action" in html
             assert 'if (data.phase === "applied" || data.phase === "restored")' in html
@@ -180,6 +186,69 @@ def test_app_ui_full_flow_with_backup_and_undo(tmp_path: Path) -> None:
         assert not p_blur.exists()
         undone2 = _post_json(f"{base}/api/undo", {}, token)
         assert undone2["phase"] == "restored" and p_blur.exists()
+
+        # 7. Large Videos Remover HTTP flow -> remove -> undo
+        vid_big = folder / "big_clip.mp4"
+        vid_big.write_bytes(b"V" * 1_500_000)
+        _post_json(
+            f"{base}/api/tool-scan",
+            {"tool": "videos", "folder": str(folder), "min_size_mb": 1.0, "backup_enabled": False},
+            token,
+        )
+        for _ in range(50):
+            status = _get_json(f"{base}/api/status")
+            if status["phase"] in ("review", "error"):
+                break
+            time.sleep(0.05)
+        assert status["phase"] == "review" and status["active_tool"] == "videos"
+        assert [it["rel_path"] for it in status["tool_items"]] == ["big_clip.mp4"]
+        _post_json(f"{base}/api/tool-apply", {"selected_indices": [0]}, token)
+        for _ in range(50):
+            status = _get_json(f"{base}/api/status")
+            if status["phase"] in ("applied", "review", "error"):
+                break
+            time.sleep(0.05)
+        assert status["phase"] == "applied" and not vid_big.exists()
+        undone_vid = _post_json(f"{base}/api/undo", {}, token)
+        assert undone_vid["phase"] == "restored" and vid_big.exists()
+
+        # 8. Old Files Remover HTTP flow (screenshot thumbnail + ID flag) -> remove -> undo
+        old_ss = folder / "Screenshot_2022.png"
+        Image.fromarray(np.full((64, 64, 3), 128, dtype=np.uint8)).save(old_ss)
+        old_ts = time.time() - 365 * 86400
+        os.utime(old_ss, (old_ts, old_ts))
+        _post_json(
+            f"{base}/api/tool-scan",
+            {
+                "tool": "old",
+                "folder": str(folder),
+                "min_age_days": 180,
+                "categories": ["screenshot", "document", "id"],
+                "backup_enabled": False,
+            },
+            token,
+        )
+        for _ in range(50):
+            status = _get_json(f"{base}/api/status")
+            if status["phase"] in ("review", "error"):
+                break
+            time.sleep(0.05)
+        assert status["phase"] == "review" and status["active_tool"] == "old"
+        assert status["tool_items"][0]["rel_path"] == "Screenshot_2022.png"
+        assert status["tool_items"][0]["category"] == "screenshot"
+        with urllib.request.urlopen(
+            f"{base}/api/item-thumb?i=0&s=240&v={status['version']}", timeout=5
+        ) as resp:
+            assert resp.status == 200 and resp.read()[:2] == b"\xff\xd8"
+        _post_json(f"{base}/api/tool-apply", {"selected_indices": [0]}, token)
+        for _ in range(50):
+            status = _get_json(f"{base}/api/status")
+            if status["phase"] in ("applied", "review", "error"):
+                break
+            time.sleep(0.05)
+        assert status["phase"] == "applied" and not old_ss.exists()
+        undone_old = _post_json(f"{base}/api/undo", {}, token)
+        assert undone_old["phase"] == "restored" and old_ss.exists()
     finally:
         server.shutdown()
         server.server_close()
