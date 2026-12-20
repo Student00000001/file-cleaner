@@ -1,0 +1,39 @@
+THIRD-PARTY SOFTWARE AND MODEL NOTICES
+======================================
+
+File Cleaner bundles or relies on the following open-source models and libraries.
+Each retains its own original license.
+
+1. DINOv2 (vit_small_patch14_dinov2.lvd142m)
+   Copyright (c) Meta Platforms, Inc. and affiliates.
+   License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+
+2. MediaPipe & MediaPipe Face Landmarker (face_landmarker.task)
+   Copyright (c) The MediaPipe Authors / Google LLC.
+   License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+
+3. ONNX Runtime / ONNX Runtime DirectML
+   Copyright (c) Microsoft Corporation.
+   License: MIT License (https://github.com/microsoft/onnxruntime/blob/main/LICENSE)
+
+4. pillow-heif & libheif
+   - pillow-heif: BSD 3-Clause License (https://github.com/bigcat88/pillow_heif)
+   - libheif (dynamic library): GNU Lesser General Public License v3.0 (LGPL-3.0)
+     (https://www.gnu.org/licenses/lgpl-3.0.html)
+     Dynamic library files remain replaceable in the application directory.
+
+5. Pillow (PIL Fork)
+   License: MIT-CMU License (https://github.com/python-pillow/Pillow)
+
+6. OpenCV (opencv-contrib-python)
+   License: Apache License 2.0 (https://opencv.org/license/)
+
+7. NumPy, SciPy, scikit-image
+   License: BSD 3-Clause License
+
+8. Send2Trash
+   License: BSD 3-Clause License
+
+9. pywebview (and pythonnet / WebView2 loader)
+   License: BSD 3-Clause / MIT License
+   Microsoft Edge WebView2 Runtime is provided by Windows.
